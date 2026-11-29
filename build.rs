@@ -238,6 +238,14 @@ fn main() {
         }
     }
 
+    // `cc` compiles with -fPIC, where default visibility makes GCC assume ada's
+    // global functions can be interposed at load time, so it does not inline
+    // or optimize across them. Nothing needs them exported dynamically: the
+    // static library is linked straight into the Rust artifact.
+    if !build.get_compiler().is_like_msvc() {
+        build.flag("-fvisibility=hidden");
+    }
+
     // Optionally compile the bundled C++ (ada) with a sanitizer. This is used
     // by the AddressSanitizer CI job so that FFI allocations (e.g. the result
     // `ada_parse` always heap-allocates) are instrumented and leaks/errors
