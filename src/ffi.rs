@@ -1,5 +1,5 @@
 #![allow(non_camel_case_types)]
-use core::ffi::{c_char, c_uint};
+use core::ffi::c_char;
 
 #[cfg(feature = "std")]
 extern crate std;
@@ -160,8 +160,8 @@ unsafe extern "C" {
     pub fn ada_get_pathname(url: *mut ada_url) -> ada_string;
     pub fn ada_get_search(url: *mut ada_url) -> ada_string;
     pub fn ada_get_protocol(url: *mut ada_url) -> ada_string;
-    pub fn ada_get_host_type(url: *mut ada_url) -> c_uint;
-    pub fn ada_get_scheme_type(url: *mut ada_url) -> c_uint;
+    pub fn ada_get_host_type(url: *mut ada_url) -> u8;
+    pub fn ada_get_scheme_type(url: *mut ada_url) -> u8;
 
     // Setters
     pub fn ada_set_href(url: *mut ada_url, input: *const c_char, length: usize) -> bool;
