@@ -289,7 +289,7 @@ impl Url {
     #[must_use]
     #[cfg(feature = "std")]
     pub fn origin(&self) -> String {
-        unsafe { ffi::ada_get_origin(self.0) }.to_string()
+        unsafe { ffi::ada_get_origin(self.0) }.as_ref().into()
     }
 
     /// Return the parsed version of the URL with all components.

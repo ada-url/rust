@@ -65,7 +65,7 @@ impl AsRef<str> for ada_owned_string {
 #[cfg(feature = "std")]
 impl Display for ada_owned_string {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "{}", self.as_ref().to_owned())
+        f.write_str(self.as_ref())
     }
 }
 
