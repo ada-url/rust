@@ -98,6 +98,23 @@ IdnaBench_ToUnicode/idna
                         thrpt:  [27.345 MiB/s 27.932 MiB/s 28.525 MiB/s]
 ```
 
+### Profile-Guided Optimization (PGO)
+
+[PGO](https://doc.rust-lang.org/rustc/profile-guided-optimization.html) can further speed up both the Rust code and the bundled C++ `ada`.
+The C++ sources are compiled with the [`cc`](https://crates.io/crates/cc) crate, which honors `CXX` and `CXXFLAGS`, so they can be instrumented together with the Rust code using clang and [`cargo-pgo`](https://github.com/Kobzol/cargo-pgo):
+
+```sh
+# 1. Build instrumented binaries and run a representative workload (here, the benchmarks)
+CXX=clang++ CXXFLAGS="-fprofile-generate" cargo pgo bench
+# 2. Merge the collected profiles
+llvm-profdata merge -o ada.profdata target/pgo-profiles/*.profraw
+# 3. Rebuild with the profile applied to both the Rust and the C++ code
+CXX=clang++ CXXFLAGS="-fprofile-use=$PWD/ada.profdata" cargo pgo optimize bench
+```
+
+Use a clang and `llvm-profdata` with the same LLVM major version as `rustc -vV`, otherwise clang cannot read the profile.
+In your own project, use `cargo pgo build` and `cargo pgo optimize build` with a representative workload instead of the benchmarks.
+
 ### Implemented traits
 
 `Url` implements the following traits.
