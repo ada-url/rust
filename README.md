@@ -63,36 +63,39 @@ ADA_LIB_DIR=/usr/local/lib ADA_LIB_NAME=ada \
 
 ### Performance
 
-Ada is fast. The benchmark below shows **3.49 times** faster URL parsing compared to `url`
+Ada is fast. The benchmark below shows **3.69 times** faster URL parsing compared to `url` (`cargo bench --bench parse`):
 
 ```text
-can_parse/ada_url       time:   [1.2109 µs 1.2121 µs 1.2133 µs]
-                        thrpt:  [635.09 MiB/s 635.75 MiB/s 636.38 MiB/s]
+BasicBench_AdaURL_CanParse/ada_url
+                        time:   [1.3308 µs 1.3602 µs 1.3926 µs]
+                        thrpt:  [553.33 MiB/s 566.52 MiB/s 579.05 MiB/s]
 
-parse/ada_url           time:   [2.0124 µs 2.0157 µs 2.0190 µs]
-                        thrpt:  [381.67 MiB/s 382.28 MiB/s 382.91 MiB/s]
+BasicBench_AdaURL_href/ada_url
+                        time:   [2.9849 µs 3.0874 µs 3.1896 µs]
+                        thrpt:  [241.59 MiB/s 249.59 MiB/s 258.15 MiB/s]
 
-parse/url               time:   [7.0530 µs 7.0597 µs 7.0666 µs]
-                        thrpt:  [109.04 MiB/s 109.15 MiB/s 109.25 MiB/s]
+BasicBench_AdaURL_href/url
+                        time:   [11.041 µs 11.385 µs 11.741 µs]
+                        thrpt:  [65.630 MiB/s 67.680 MiB/s 69.792 MiB/s]
 ```
 
 IDNA conversion is compared against the [`idna`](https://crates.io/crates/idna) crate on a mixed set of international domain names (`cargo bench --bench idna`):
 
 ```text
 IdnaBench_ToASCII/ada_url
-                        time:   [3.7099 µs 3.7498 µs 3.7804 µs]
-                        thrpt:  [56.256 MiB/s 56.715 MiB/s 57.325 MiB/s]
+                        time:   [11.360 µs 11.603 µs 11.871 µs]
+                        thrpt:  [17.916 MiB/s 18.328 MiB/s 18.722 MiB/s]
 
-IdnaBench_ToASCII/idna   time:   [2.7881 µs 2.7918 µs 2.7962 µs]
-                        thrpt:  [76.058 MiB/s 76.177 MiB/s 76.279 MiB/s]
+IdnaBench_ToASCII/idna  time:   [8.3188 µs 8.5110 µs 8.7039 µs]
+                        thrpt:  [24.434 MiB/s 24.987 MiB/s 25.565 MiB/s]
 
 IdnaBench_ToUnicode/ada_url
-                        time:   [2.7004 µs 2.7056 µs 2.7112 µs]
-                        thrpt:  [78.440 MiB/s 78.604 MiB/s 78.755 MiB/s]
+                        time:   [11.723 µs 11.991 µs 12.263 µs]
+                        thrpt:  [17.342 MiB/s 17.736 MiB/s 18.141 MiB/s]
 
 IdnaBench_ToUnicode/idna
-                        time:   [2.5586 µs 2.5631 µs 2.5685 µs]
-                        thrpt:  [82.799 MiB/s 82.973 MiB/s 83.120 MiB/s]
+                        time:   [7.4556 µs 7.6139 µs 7.7773 µs]
+                        thrpt:  [27.345 MiB/s 27.932 MiB/s 28.525 MiB/s]
 ```
 
 ### Implemented traits
