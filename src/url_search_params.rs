@@ -1,11 +1,55 @@
 use crate::{ParseUrlError, ffi};
 
 #[derive(Hash)]
-pub struct UrlSearchParams(*mut ffi::ada_url_search_params);
+pub struct UrlSearchParams(*mut ffi::ada_url_search_params, RetainedIterators);
 
 impl Drop for UrlSearchParams {
     fn drop(&mut self) {
         unsafe { ffi::ada_free_search_params(self.0) }
+    }
+}
+
+/// Each C iterator owns the copy of the params that the strings it yields point
+/// into, so it must outlive every `&'a str` handed out by the Rust iterators.
+/// They are freed together with the `UrlSearchParams`; without `std` there is
+/// nowhere to keep them, so they are leaked instead.
+#[derive(Default)]
+struct RetainedIterators(
+    #[cfg(feature = "std")] core::cell::RefCell<std::vec::Vec<RetainedIterator>>,
+);
+
+impl RetainedIterators {
+    fn retain(&self, iterator: RetainedIterator) {
+        #[cfg(feature = "std")]
+        self.0.borrow_mut().push(iterator);
+        #[cfg(not(feature = "std"))]
+        core::mem::forget(iterator);
+    }
+}
+
+impl core::hash::Hash for RetainedIterators {
+    fn hash<H: core::hash::Hasher>(&self, _state: &mut H) {}
+}
+
+// The `RefCell` is only borrowed inside `retain`, so a panic cannot leave it
+// borrowed.
+impl core::panic::RefUnwindSafe for RetainedIterators {}
+
+enum RetainedIterator {
+    Keys(*mut ffi::ada_url_search_params_keys_iter),
+    Values(*mut ffi::ada_url_search_params_values_iter),
+    Entries(*mut ffi::ada_url_search_params_entries_iter),
+}
+
+impl Drop for RetainedIterator {
+    fn drop(&mut self) {
+        match *self {
+            Self::Keys(iterator) => unsafe { ffi::ada_free_search_params_keys_iter(iterator) },
+            Self::Values(iterator) => unsafe { ffi::ada_free_search_params_values_iter(iterator) },
+            Self::Entries(iterator) => unsafe {
+                ffi::ada_free_search_params_entries_iter(iterator)
+            },
+        }
     }
 }
 
@@ -23,9 +67,12 @@ impl UrlSearchParams {
     where
         Input: AsRef<str>,
     {
-        Ok(Self(unsafe {
-            ffi::ada_parse_search_params(input.as_ref().as_ptr().cast(), input.as_ref().len())
-        }))
+        Ok(Self(
+            unsafe {
+                ffi::ada_parse_search_params(input.as_ref().as_ptr().cast(), input.as_ref().len())
+            },
+            RetainedIterators::default(),
+        ))
     }
 
     /// Returns the unique keys in a UrlSearchParams.
@@ -200,6 +247,7 @@ impl UrlSearchParams {
     /// assert!(keys.next().is_some());
     pub fn keys(&self) -> UrlSearchParamsKeyIterator<'_> {
         let iterator = unsafe { ffi::ada_search_params_get_keys(self.0) };
+        self.1.retain(RetainedIterator::Keys(iterator));
         UrlSearchParamsKeyIterator::new(iterator)
     }
 
@@ -213,6 +261,7 @@ impl UrlSearchParams {
     /// assert!(values.next().is_some());
     pub fn values(&self) -> UrlSearchParamsValueIterator<'_> {
         let iterator = unsafe { ffi::ada_search_params_get_values(self.0) };
+        self.1.retain(RetainedIterator::Values(iterator));
         UrlSearchParamsValueIterator::new(iterator)
     }
 
@@ -227,6 +276,7 @@ impl UrlSearchParams {
     /// ```
     pub fn entries(&self) -> UrlSearchParamsEntryIterator<'_> {
         let iterator = unsafe { ffi::ada_search_params_get_entries(self.0) };
+        self.1.retain(RetainedIterator::Entries(iterator));
         UrlSearchParamsEntryIterator::new(iterator)
     }
 }
@@ -308,12 +358,6 @@ pub struct UrlSearchParamsKeyIterator<'a> {
     _phantom: core::marker::PhantomData<&'a str>,
 }
 
-impl Drop for UrlSearchParamsKeyIterator<'_> {
-    fn drop(&mut self) {
-        unsafe { ffi::ada_free_search_params_keys_iter(self.iterator) }
-    }
-}
-
 impl<'a> Iterator for UrlSearchParamsKeyIterator<'a> {
     type Item = &'a str;
 
@@ -340,12 +384,6 @@ impl<'a> UrlSearchParamsKeyIterator<'a> {
             iterator,
             _phantom: core::marker::PhantomData,
         }
-    }
-}
-
-impl Drop for UrlSearchParamsValueIterator<'_> {
-    fn drop(&mut self) {
-        unsafe { ffi::ada_free_search_params_values_iter(self.iterator) }
     }
 }
 
@@ -475,12 +513,6 @@ impl<'a> UrlSearchParamsEntryIterator<'a> {
             iterator,
             _phantom: core::marker::PhantomData,
         }
-    }
-}
-
-impl Drop for UrlSearchParamsEntryIterator<'_> {
-    fn drop(&mut self) {
-        unsafe { ffi::ada_free_search_params_entries_iter(self.iterator) }
     }
 }
 
