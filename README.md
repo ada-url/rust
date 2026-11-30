@@ -63,39 +63,39 @@ ADA_LIB_DIR=/usr/local/lib ADA_LIB_NAME=ada \
 
 ### Performance
 
-Ada is fast. The benchmark below shows **3.69 times** faster URL parsing compared to `url` (`cargo bench --bench parse`):
+Ada is fast. The benchmark below shows **3.70 times** faster URL parsing compared to `url` (`cargo bench --bench parse`):
 
 ```text
 BasicBench_AdaURL_CanParse/ada_url
-                        time:   [1.3308 µs 1.3602 µs 1.3926 µs]
-                        thrpt:  [553.33 MiB/s 566.52 MiB/s 579.05 MiB/s]
+                        time:   [1.2957 µs 1.3269 µs 1.3607 µs]
+                        thrpt:  [566.30 MiB/s 580.73 MiB/s 594.72 MiB/s]
 
 BasicBench_AdaURL_href/ada_url
-                        time:   [2.9849 µs 3.0874 µs 3.1896 µs]
-                        thrpt:  [241.59 MiB/s 249.59 MiB/s 258.15 MiB/s]
+                        time:   [2.7933 µs 2.8386 µs 2.8920 µs]
+                        thrpt:  [266.45 MiB/s 271.46 MiB/s 275.86 MiB/s]
 
 BasicBench_AdaURL_href/url
-                        time:   [11.041 µs 11.385 µs 11.741 µs]
-                        thrpt:  [65.630 MiB/s 67.680 MiB/s 69.792 MiB/s]
+                        time:   [10.265 µs 10.491 µs 10.751 µs]
+                        thrpt:  [71.675 MiB/s 73.451 MiB/s 75.068 MiB/s]
 ```
 
 IDNA conversion is compared against the [`idna`](https://crates.io/crates/idna) crate on a mixed set of international domain names (`cargo bench --bench idna`):
 
 ```text
 IdnaBench_ToASCII/ada_url
-                        time:   [11.360 µs 11.603 µs 11.871 µs]
-                        thrpt:  [17.916 MiB/s 18.328 MiB/s 18.722 MiB/s]
+                        time:   [8.6471 µs 8.7932 µs 8.9471 µs]
+                        thrpt:  [23.770 MiB/s 24.186 MiB/s 24.594 MiB/s]
 
-IdnaBench_ToASCII/idna  time:   [8.3188 µs 8.5110 µs 8.7039 µs]
-                        thrpt:  [24.434 MiB/s 24.987 MiB/s 25.565 MiB/s]
+IdnaBench_ToASCII/idna  time:   [8.1852 µs 8.3420 µs 8.5088 µs]
+                        thrpt:  [24.994 MiB/s 25.494 MiB/s 25.982 MiB/s]
 
 IdnaBench_ToUnicode/ada_url
-                        time:   [11.723 µs 11.991 µs 12.263 µs]
-                        thrpt:  [17.342 MiB/s 17.736 MiB/s 18.141 MiB/s]
+                        time:   [10.202 µs 10.438 µs 10.700 µs]
+                        thrpt:  [19.876 MiB/s 20.375 MiB/s 20.846 MiB/s]
 
 IdnaBench_ToUnicode/idna
-                        time:   [7.4556 µs 7.6139 µs 7.7773 µs]
-                        thrpt:  [27.345 MiB/s 27.932 MiB/s 28.525 MiB/s]
+                        time:   [7.5930 µs 7.8360 µs 8.0856 µs]
+                        thrpt:  [26.302 MiB/s 27.140 MiB/s 28.009 MiB/s]
 ```
 
 ### Profile-Guided Optimization (PGO)
