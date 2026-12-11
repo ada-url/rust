@@ -157,6 +157,7 @@ fn main() {
 
     let compile_target_arch = env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH");
     let compile_target_os = env::var("CARGO_CFG_TARGET_OS").expect("CARGO_CFG_TARGET_OS");
+    let compile_target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     let compile_target_feature = env::var("CARGO_CFG_TARGET_FEATURE");
     // Except for Emscripten target (which emulates POSIX environment), compile to Wasm via WASI SDK
     // which is currently the only standalone provider of stdlib for compilation of C/C++ libraries.
@@ -188,21 +189,31 @@ fn main() {
                 );
                 build.compiler(format!("{wasi_sdk}/bin/clang++"));
                 let wasi_sysroot_lib = match compile_target_feature {
+                    _ if compile_target_env == "p2" => "wasm32-wasip2",
                     Ok(compile_target_feature) if compile_target_feature.contains("atomics") => {
                         "wasm32-wasip1-threads"
                     }
                     _ => "wasm32-wasip1",
                 };
                 let sysroot_lib = format!("{wasi_sdk}/share/wasi-sysroot/lib/{wasi_sysroot_lib}");
-                // libc and its startup objects (crt1) live directly in this directory.
-                println!("cargo:rustc-link-search={sysroot_lib}");
                 // wasi-sdk 27+ split libc++/libc++abi into `eh/` (exceptions) and
                 // `noeh/` (no exceptions) subdirectories. We build with
                 // `-fno-exceptions`, so add the `noeh` variant to the search path
                 // when it exists; older wasi-sdk keeps these libs flat in `sysroot_lib`.
                 let noeh_lib = format!("{sysroot_lib}/noeh");
-                if Path::new(&noeh_lib).exists() {
+                let has_noeh_lib = Path::new(&noeh_lib).exists();
+                if has_noeh_lib {
                     println!("cargo:rustc-link-search={noeh_lib}");
+                }
+                // `sysroot_lib` itself holds wasi-sdk's libc. On WASI targets Rust
+                // links its own copy of libc together with a matching startup object
+                // (crt1), and a libc from a different wasi-libc version found first
+                // on the search path may lack symbols that crt1 needs (for example
+                // `__wasi_init_tp`). So only add this directory when something has
+                // to come from it: libc on wasm32-unknown-unknown, where Rust has
+                // none, or libc++abi on older wasi-sdk.
+                if compile_target_os == "unknown" || !has_noeh_lib {
+                    println!("cargo:rustc-link-search={sysroot_lib}");
                 }
                 // Wasm exceptions are new and not yet supported by WASI SDK.
                 build.flag("-fno-exceptions");
